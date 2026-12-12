@@ -1,0 +1,132 @@
+{
+  "testedAt": "2026-12-05T18:05:50.687Z",
+  "browser": "140.0.7339.186",
+  "scenarios": [
+    {
+      "name": "Empty installation: all 17 modules navigate with no fabricated items, documents or alerts",
+      "ms": 1195
+    },
+    {
+      "name": "Create local business owner and open dashboard directly",
+      "ms": 233
+    },
+    {
+      "name": "Sign out, reject wrong password, sign in, persist authenticated tab on reload",
+      "ms": 478
+    },
+    {
+      "name": "Category creation, normalized same-record editing and duplicate rejection",
+      "ms": 421
+    },
+    {
+      "name": "Create multiple suppliers and customers, inspect and edit a contact",
+      "ms": 863
+    },
+    {
+      "name": "Create two raw materials, a finished product and real opening balances",
+      "ms": 587
+    },
+    {
+      "name": "Catalog filters, sorting, item detail, price edit and guarded archival",
+      "ms": 361
+    },
+    {
+      "name": "Create multi-material BOM with gram to kilogram conversion and cost preview",
+      "ms": 355
+    },
+    {
+      "name": "Create multi-line purchase order, post partial receipt, then complete receipt",
+      "ms": 605
+    },
+    {
+      "name": "Insufficient production aborts; valid batch consumes materials and capitalizes exact cost",
+      "ms": 270
+    },
+    {
+      "name": "Invoice, discount, partial payment and printable receipt; no second raw consumption",
+      "ms": 307
+    },
+    {
+      "name": "Partial sales return, customer payment and wastage update ledger, balances and dashboard",
+      "ms": 563
+    },
+    {
+      "name": "Supplier return, settlement, inventory ledger and source document drill-down",
+      "ms": 539
+    },
+    {
+      "name": "Direct-consumption sale and return after mode switch preserve original materials",
+      "ms": 705
+    },
+    {
+      "name": "Versioned recipe revision, all report types, date ranges and CSV export",
+      "ms": 427
+    },
+    {
+      "name": "Stock adjustment, unit configuration, profile edits and event-driven notifications",
+      "ms": 815
+    },
+    {
+      "name": "Keyboard workspace search resolves real item records and Escape restores the view",
+      "ms": 63
+    },
+    {
+      "name": "Export complete portable backup from the UI and verify every business section",
+      "ms": 159
+    },
+    {
+      "name": "Restore into independent clean browser, explicit safety backup, exact round trip and merge",
+      "ms": 1116
+    },
+    {
+      "name": "Corrupted backup rejected before confirmation without changing the installed dataset",
+      "ms": 54
+    },
+    {
+      "name": "Chromium PWA installability, actual install, OS state and uninstall via DevTools",
+      "ms": 551
+    },
+    {
+      "name": "Offline hard reload and core inventory posting use cached app and real IndexedDB",
+      "ms": 1497
+    },
+    {
+      "name": "Mobile navigation, modal fit, keyboard ownership and tablet/desktop overflow checks",
+      "ms": 476
+    },
+    {
+      "name": "1,253-item browser worker import, persisted stock, paginated catalog and SKU search",
+      "ms": 593
+    },
+    {
+      "name": "Signed license preview, activation and tamper rejection against the embedded public key",
+      "ms": 447
+    },
+    {
+      "name": "Browser-reported insufficient capacity rejects a restore without modifying local records",
+      "ms": 714
+    },
+    {
+      "name": "Service worker upgrade waits for approval and preserves all business records",
+      "ms": 3060
+    },
+    {
+      "name": "Sidebar collapse/expand, browser zoom and keyboard-accessible mobile drawer",
+      "ms": 299
+    },
+    {
+      "name": "Automated WCAG A/AA scans of dashboard, catalog, reports, settings and a transaction form",
+      "ms": 1059
+    },
+    {
+      "name": "All 15 lines of a multi-product invoice remain visible in print output",
+      "ms": 465
+    },
+    {
+      "name": "No runtime exceptions, remote requests or submissions to a business-data endpoint",
+      "ms": 0
+    }
+  ],
+  "runtimeErrors": 0,
+  "externalRequests": 0
+}

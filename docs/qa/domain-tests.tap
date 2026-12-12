@@ -1,0 +1,190 @@
+
+> servixa-raw-materials-erp@1.1.0 test
+> node --test tests/*.test.mjs
+
+TAP version 13
+# Subtest: opening stock creates immutable source documents; normalized category edit excludes itself
+ok 1 - opening stock creates immutable source documents; normalized category edit excludes itself
+  ---
+  duration_ms: 9.09051
+  ...
+# Subtest: purchase order moves no inventory; two partial receipts independently reconcile
+ok 2 - purchase order moves no inventory; two partial receipts independently reconcile
+  ---
+  duration_ms: 1.781208
+  ...
+# Subtest: weighted average production, invoice discount, return, payment and wastage match independent totals
+ok 3 - weighted average production, invoice discount, return, payment and wastage match independent totals
+  ---
+  duration_ms: 4.041675
+  ...
+# Subtest: sales returns reverse original quantities and costs down to last cent
+ok 4 - sales returns reverse original quantities and costs down to last cent
+  ---
+  duration_ms: 1.76889
+  ...
+# Subtest: direct sale deducts ingredients only; returning after recipe and mode change restores originals
+ok 5 - direct sale deducts ingredients only; returning after recipe and mode change restores originals
+  ---
+  duration_ms: 2.036518
+  ...
+# Subtest: multi-line stock shortages, invalid prices and overpayments leave original snapshot unchanged
+ok 6 - multi-line stock shortages, invalid prices and overpayments leave original snapshot unchanged
+  ---
+  duration_ms: 1.406568
+  ...
+# Subtest: idempotent posting guard for goods receipt, batch and sales invoice
+ok 7 - idempotent posting guard for goods receipt, batch and sales invoice
+  ---
+  duration_ms: 1.347851
+  ...
+# Subtest: purchase return uses original supplier credit, carrying value issue and linked payment
+ok 8 - purchase return uses original supplier credit, carrying value issue and linked payment
+  ---
+  duration_ms: 1.926574
+  ...
+# Subtest: unit conversion validates dimensions, custom units, positive quantities and precision
+ok 9 - unit conversion validates dimensions, custom units, positive quantities and precision
+  ---
+  duration_ms: 1.125473
+  ...
+# Subtest: archive preserves references; unreferenced items delete safely; posted units and currencies lock
+ok 10 - archive preserves references; unreferenced items delete safely; posted units and currencies lock
+  ---
+  duration_ms: 0.992363
+  ...
+# Subtest: invalid dates, empty notes, missing relationships, overreceipts and duplicate order lines rejected
+ok 11 - invalid dates, empty notes, missing relationships, overreceipts and duplicate order lines rejected
+  ---
+  duration_ms: 0.957664
+  ...
+# Subtest: adjustments reconcile to source, threshold events are generated once on crossing
+ok 12 - adjustments reconcile to source, threshold events are generated once on crossing
+  ---
+  duration_ms: 0.889488
+  ...
+# Subtest: all eleven reports, historical cutoffs and financial series use posted data
+ok 13 - all eleven reports, historical cutoffs and financial series use posted data
+  ---
+  duration_ms: 15.226723
+  ...
+# Subtest: allocation arithmetic conserves every cent across arbitrary partial returns
+ok 14 - allocation arithmetic conserves every cent across arbitrary partial returns
+  ---
+  duration_ms: 0.540477
+  ...
+# Subtest: deferred refund settles retained customer credit without changing stock again
+ok 15 - deferred refund settles retained customer credit without changing stock again
+  ---
+  duration_ms: 1.730133
+  ...
+# Subtest: multi-product invoice discount and full refund allocate every minor unit exactly once
+ok 16 - multi-product invoice discount and full refund allocate every minor unit exactly once
+  ---
+  duration_ms: 2.661449
+  ...
+# Subtest: publisher CLI keeps issuer secret outside the project and emits an independently verifiable license
+ok 17 - publisher CLI keeps issuer secret outside the project and emits an independently verifiable license
+  ---
+  duration_ms: 149.926256
+  ...
+# Subtest: local signup, duplicate prevention, salted password verifier, sign-in, credential change and revoke
+ok 18 - local signup, duplicate prevention, salted password verifier, sign-in, credential change and revoke
+  ---
+  duration_ms: 375.745429
+  ...
+# Subtest: simultaneous account creation produces exactly one account and no overwritten workspace
+ok 19 - simultaneous account creation produces exactly one account and no overwritten workspace
+  ---
+  duration_ms: 43.722011
+  ...
+# Subtest: invalid local account cannot partially initialize owner settings
+ok 20 - invalid local account cannot partially initialize owner settings
+  ---
+  duration_ms: 46.569274
+  ...
+# Subtest: revision compare-and-swap refuses concurrent stale stock updates
+ok 21 - revision compare-and-swap refuses concurrent stale stock updates
+  ---
+  duration_ms: 2.722608
+  ...
+# Subtest: native unique index failure rolls back all preceding object-store writes
+ok 22 - native unique index failure rolls back all preceding object-store writes
+  ---
+  duration_ms: 3.469743
+  ...
+# Subtest: replace into empty installation, then existing business; exact export/import round trip with safety copy
+ok 23 - replace into empty installation, then existing business; exact export/import round trip with safety copy
+  ---
+  duration_ms: 22.038852
+  ...
+# Subtest: existing credentials survive replacing all business stores
+ok 24 - existing credentials survive replacing all business stores
+  ---
+  duration_ms: 47.479884
+  ...
+# Subtest: merge deduplicates identical immutable transactions and updates compatible later balances
+ok 25 - merge deduplicates identical immutable transactions and updates compatible later balances
+  ---
+  duration_ms: 5.764423
+  ...
+# Subtest: compatible merge maps category, unit and partner aliases without breaking history
+ok 26 - compatible merge maps category, unit and partner aliases without breaking history
+  ---
+  duration_ms: 0.849831
+  ...
+# Subtest: merge rejects colliding SKU, conflicting ID, duplicate transaction reference, divergent stock and currencies
+ok 27 - merge rejects colliding SKU, conflicting ID, duplicate transaction reference, divergent stock and currencies
+  ---
+  duration_ms: 3.873338
+  ...
+# Subtest: checksum, version compatibility, missing sections and duplicate IDs are independently checked
+ok 28 - checksum, version compatibility, missing sections and duplicate IDs are independently checked
+  ---
+  duration_ms: 7.192414
+  ...
+# Subtest: a rechecksummed but inconsistent backup cannot bypass source, quantity, cost or payment reconciliation
+ok 29 - a rechecksummed but inconsistent backup cannot bypass source, quantity, cost or payment reconciliation
+  ---
+  duration_ms: 16.094974
+  ...
+# Subtest: stale import preview and cancelled safety download do not replace any record
+ok 30 - stale import preview and cancelled safety download do not replace any record
+  ---
+  duration_ms: 7.745069
+  ...
+# Subtest: injected QuotaExceededError during replacement rolls back clears, partial inserts and safety backup
+ok 31 - injected QuotaExceededError during replacement rolls back clears, partial inserts and safety backup
+  ---
+  duration_ms: 9.741913
+  ...
+# Bulk round trip: 1253 items / 1260 movements, 376 ms, 1504473 JSON bytes
+# Subtest: 1,253 catalog items with 1,250 additional opening balances round-trip through IndexedDB
+ok 32 - 1,253 catalog items with 1,250 additional opening balances round-trip through IndexedDB
+  ---
+  duration_ms: 383.362456
+  ...
+# Subtest: version one database migration adds indexes without replacing business records
+ok 33 - version one database migration adds indexes without replacing business records
+  ---
+  duration_ms: 3.092456
+  ...
+# Subtest: signed license states: inactive, valid, activated, invalid signature, malformed and wrong business
+ok 34 - signed license states: inactive, valid, activated, invalid signature, malformed and wrong business
+  ---
+  duration_ms: 5.588012
+  ...
+# Subtest: expired but legitimately signed license is not activatable
+ok 35 - expired but legitimately signed license is not activatable
+  ---
+  duration_ms: 2.795668
+  ...
+1..35
+# tests 35
+# suites 0
+# pass 35
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1393.823636

@@ -1,0 +1,15 @@
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+.cache/
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.servixa
+*.servixa-license
+*.log
+.DS_Store

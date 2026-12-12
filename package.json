@@ -1,0 +1,33 @@
+{
+  "name": "servixa-raw-materials-erp",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "license:keygen": "node scripts/license.mjs keygen",
+    "license:sign": "node scripts/license.mjs sign",
+    "start": "node scripts/static.mjs",
+    "package": "npm run build && python3 scripts/package.py"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "5.2.5",
+    "lucide-react": "0.468.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "4.3.4",
+    "axe-core": "4.10.3",
+    "fake-indexeddb": "6.2.4",
+    "playwright": "1.55.1",
+    "vite": "6.4.1"
+  },
+  "engines": {
+    "node": ">=20.20.0"
+  }
+}
