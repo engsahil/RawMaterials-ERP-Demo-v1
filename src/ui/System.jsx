@@ -503,18 +503,7 @@ function LicensePane() {
   );
 }
 function GeneralSettings() {
-  const {
-      data,
-      account,
-      open,
-      mutate,
-      toast,
-      offlineReady,
-      installPrompt,
-      install,
-      update,
-      applyUpdate,
-    } = useApp(),
+  const { data, account, open, mutate, toast, installPrompt, install } = useApp(),
     s = data.settings[0],
     [error, setError] = useState(''),
     [busy, setBusy] = useState(false),
@@ -596,19 +585,18 @@ function GeneralSettings() {
         </form>
       </section>
       <section className="panel">
-        <PanelHead title="Device & offline storage" />
+        <PanelHead title="Device storage & access" />
         <div className="settings-body">
           <div className="setting-line">
             <span>
-              <b>Application shell</b>
+              <b>Online authorization</b>
               <small>
-                {offlineReady
-                  ? 'Cached on this device for offline use.'
-                  : 'Open the production build once online to cache the application.'}
+                The application runs only while the server confirms access. Records stay on this
+                device and remain untouched while access is unavailable.
               </small>
             </span>
-            <Badge tone={offlineReady ? 'green' : 'neutral'} dot>
-              {offlineReady ? 'Offline ready' : 'Not cached'}
+            <Badge tone="green" dot>
+              Online only
             </Badge>
           </div>
           <div className="setting-line">
@@ -654,12 +642,6 @@ function GeneralSettings() {
               </Button>
             )}
           </div>
-          {update && (
-            <div className="setting-line">
-              <span>New application version cached.</span>
-              <Button onClick={applyUpdate}>Apply update</Button>
-            </div>
-          )}
         </div>
       </section>
     </div>
@@ -913,7 +895,7 @@ export function ProfileForm({ credentials = false }) {
   );
 }
 export function About() {
-  const { navigate, offlineReady } = useApp();
+  const { navigate } = useApp();
   return (
     <>
       <PageHead title="About Servixa" />
@@ -932,8 +914,8 @@ export function About() {
           <dd>Browser-native IndexedDB</dd>
           <dt>Connection</dt>
           <dd>No business-data services or cloud sync</dd>
-          <dt>Offline shell</dt>
-          <dd>{offlineReady ? 'Cached and ready' : 'Not yet cached'}</dd>
+          <dt>Access</dt>
+          <dd>Online server authorization required</dd>
           <dt>License verification</dt>
           <dd>Local public-key signature verification</dd>
         </dl>

@@ -2,7 +2,7 @@
 
 **Version 1.1.0** · Local-first, single-business inventory, purchasing, production and sales.
 
-This is a working browser application, not a remote service. Stock, recipes, orders, invoices and local credentials are kept in IndexedDB on the device running the application. **There is no backend, business API, cloud database, telemetry, remote authentication or synchronization.** The production Content Security Policy blocks application network connections; the service worker retrieves only its static app shell from the same origin.
+This is a working browser application, not a remote service. Stock, recipes, orders, invoices and local credentials are kept in IndexedDB on the device running the application. **There is no backend, business API, cloud database, telemetry, remote authentication or synchronization.** The application is **online-only**: it runs only while a server-side heartbeat confirms access (see [`docs/ONLINE_ONLY.md`](docs/ONLINE_ONLY.md)); that heartbeat is the only network request it makes and it carries no business data. The production Content Security Policy blocks every other connection, and no service worker or offline cache is used.
 
 ## Run the delivered application
 
@@ -11,7 +11,7 @@ This is a working browser application, not a remote service. Stock, recipes, ord
 3. Open **http://127.0.0.1:4173/**. Select **Create workspace** on the empty dashboard (or any write action). Enter owner name, business name, local username and a password of at least eight characters. Signup goes straight to the dashboard. There is no sample business and no default password.
 4. Use the **same browser, profile, host and port** every time. `localhost` and `127.0.0.1` are different origins; changing the port also selects a different database.
 
-The optional launcher is a **read-only static file host**. It serves packaged HTML, JavaScript, CSS, icons, the font and manifest. It does not receive business records, run business logic, handle login or open a database. You can serve `site/` with any HTTPS static host instead. Python alternative: `python3 -m http.server 4173 --bind 127.0.0.1 --directory site`. Opening `index.html` directly via `file://` is **not** supported for service workers.
+The optional launcher is a **read-only static file host** plus the stateless `/api/heartbeat` endpoint. It serves packaged HTML, JavaScript, CSS, icons, the font and manifest. It does not receive business records, run business logic, handle login or open a database. To use another host it must also provide `/api/heartbeat` (the repository's `api/heartbeat.js` is a ready Vercel Function) or the application stays locked; `python3 -m http.server` and `file://` therefore no longer work.
 
 The unowned dashboard shows actual empty balances and is read-only. Once a local administrator exists, a locked installation never renders its business records until sign-in. One business owner account is supported per browser profile and origin.
 
@@ -53,13 +53,11 @@ Unit changes are blocked after references exist. Currency changes are blocked on
 
 To recover the previous business, download **Previous workspace → Download safety backup** and restore that file. The latest pre-replacement safety copy is retained, not an unlimited backup history. Keep external copies, ideally after each business day. **Clearing site data, deleting a profile, browser eviction or uninstalling the browser can delete records. No cloud backup exists.**
 
-## Installation and offline operation
+## Online-only operation
 
-Open the production build once over **HTTPS or loopback HTTP**. Use a normal browser window, not private browsing or an embedded preview iframe, for installation. Chromium/Edge: use the address-bar installation affordance, browser Install menu, or **Settings → General → Install app** when offered. On a supported iOS browser use Share → Add to Home Screen. Browser and platform install affordances vary.
+The application locks itself whenever the server cannot confirm access: no internet, a paused or failed deployment, or an explicit denial. Locking hides the workspace and refuses every database write; **no record is deleted or changed**, and the application resumes by itself once a fresh validation succeeds. Use a normal browser window over **HTTPS or loopback HTTP**. The Install-app affordance remains (the app opens in its own window) but an installed copy needs the server exactly like a browser tab. Heartbeat interval, maximum age and the optional independent control-plane URL are build-time settings; deployment steps, the threat model and the limits of client-side enforcement are in [`docs/ONLINE_ONLY.md`](docs/ONLINE_ONLY.md).
 
-Wait for **Settings → General → Application shell: Offline ready**. The worker caches the entire built shell including the backup-validation worker, font and icons. Then reload, sign in, post transactions, print invoices, generate reports or restore a local file without network access. Business records remain in IndexedDB, not the service-worker asset cache. The local static host need not remain available for a successfully cached installation to operate offline.
-
-A new build gets a content-hashed cache name. An update installs beside the active worker. **Apply update** in General settings activates it and reloads the document; finish open forms in other tabs first. Updating the shell does not clear the database. Storage persistence is requested only on user action; a browser may decline it.
+Releases before this change installed an offline service worker. `sw.js` is still published, now as a self-removing worker: the first online visit of an old installation deletes its shell caches, unregisters it and reloads the window. Business records in IndexedDB are not touched. **Do not delete `sw.js` from the deployment.**
 
 ## Source, build and development
 
@@ -70,19 +68,20 @@ npm test                       # domain, authentication, database and backup reg
 npm run build                  # optimized static distribution in dist/
 npx playwright install chromium
 npm run test:browser           # real Chromium scenarios, isolated temporary profiles
+npm run test:online            # real Chromium online-only/lock scenarios (see docs/ONLINE_ONLY.md)
 npm run preview                # inspect the production dist/ build
 ```
 
-On Linux CI, install browser system libraries with `npx playwright install --with-deps chromium`. Node 20.20+ or 22+ is recommended. The `site/` folder is a ready-to-serve build of the source in this archive. After changes, deploy `dist/` or replace `site/` with its contents. Vite's development host and its hot reload are development-only; they are not needed for offline use. Dependency installation may require internet access, while the delivered static application does not require external runtime assets.
+On Linux CI, install browser system libraries with `npx playwright install --with-deps chromium`. Node 20.20+ or 22+ is recommended. The `site/` folder is a ready-to-serve build of the source in this archive. After changes, deploy `dist/` or replace `site/` with its contents. Vite's development host and its hot reload are development-only. Dependency installation may require internet access; the delivered application loads no third-party runtime assets.
 
 ## Architecture and project structure
 
 ```text
 src/
   App.jsx                   shell, local session, routing and commit coordination
-  main.jsx                  entry and error boundary
+  main.jsx                  entry, online-access gate and error boundary
   styles.css                Green Minimal tokens, responsive and print styles
-  pwa/worker.js             offline shell and user-approved update activation
+  pwa/worker.js             self-removing replacement for the retired offline service worker
   core/
     model.js                validation, units, quantities, exact proportional arithmetic
     commands.js             staged business commands, stock and financial documents
@@ -95,13 +94,17 @@ src/
     backup.worker.js        off-main-thread import parsing and validation
     restore.js              revision guard, safety copy and replacement/merge commit
     license.js              offline signed-license verification
+    access.js               heartbeat controller: fresh server validation or locked
+    access-runtime.js       browser singleton, build-time settings, legacy-worker cleanup
     public-key.json         public verification key only
   ui/                       reusable controls and all 17 application modules
+api/heartbeat.js            stateless online-authorization endpoint (Vercel Function / local host)
+vercel.json                 no-store headers for HTML, sw.js, manifest and /api
 public/                     local identity, PNG icons and PWA manifest
 scripts/                    static launcher and publisher-only license utilities
-vite.config.js              build configuration and content-versioned service-worker generation
+vite.config.js              build configuration, CSP and retired-worker emission
 tests/                      independent calculations, storage, integration and browser scenarios
-site/                       prebuilt static app and generated sw.js, ready to run
+site/                       prebuilt static app and self-removing sw.js, ready to run
 .github/workflows/check.yml  reproducible build and QA workflow
 docs/                       architecture, design tokens, release QA and third-party notices
 ```
@@ -131,7 +134,7 @@ Give the business the generated `business.servixa-license`. **Import signed lice
 
 ## Test evidence and operational scope
 
-See **`docs/QA.md`** and `docs/qa/` for the executed release checks, measured versions and limits. Tests create their own isolated records, never a demo dataset in a real workspace. Native browser tests include installation, offline posting, bulk worker import, financial workflows, safety backup, update activation, keyboard behavior and accessibility checks. Fault injection exercises error paths that are unsafe or impractical to force on an operator's real device.
+See **`docs/QA.md`** and `docs/qa/` for the executed release checks, measured versions and limits. Tests create their own isolated records, never a demo dataset in a real workspace. Native browser tests include installation, online-only locking and recovery, bulk worker import, financial workflows, safety backup, keyboard behavior and accessibility checks. Fault injection exercises error paths that are unsafe or impractical to force on an operator's real device.
 
 This is a single-device, single-business operational ERP. It does not claim multi-user server security, multi-site sync, tax-filing compliance, payroll or complete double-entry accounting. Profit reporting is **gross profit from recorded net sales and COGS**, not net business profit. It excludes overhead, labor and taxes. Reports label period activity and as-of balances separately. Verify local accounting requirements, printer layout and recovery procedures on the actual deployment devices before relying on the app for live trading.
 

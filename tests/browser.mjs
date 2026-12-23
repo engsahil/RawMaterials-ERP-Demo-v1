@@ -33,7 +33,9 @@ let p,
 const started = performance.now();
 const newContext = async (n) => {
   const c = await chromium.launchPersistentContext(join(tmp, n), {
-    channel: 'chromium',
+    ...(process.env.CHROMIUM_PATH
+      ? { executablePath: process.env.CHROMIUM_PATH }
+      : { channel: 'chromium' }),
     headless: true,
     args: ['--no-sandbox'],
     viewport: { width: 1366, height: 920 },
@@ -537,7 +539,10 @@ try {
   await step(
     'Chromium PWA installability, actual install, OS state and uninstall via DevTools',
     async () => {
-      await p.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+      assert.deepEqual(
+        await p.evaluate(() => navigator.serviceWorker.getRegistrations().then((r) => r.length)),
+        0,
+      );
       const cdp = await ctx.newCDPSession(p),
         manifest = await cdp.send('Page.getAppManifest');
       assert.deepEqual(manifest.errors, []);
@@ -551,9 +556,8 @@ try {
     },
   );
   await step(
-    'Offline hard reload and core inventory posting use cached app and real IndexedDB',
+    'Hard reload and core inventory posting use the online-authorized app and real IndexedDB',
     async () => {
-      await ctx.setOffline(true);
       await p.reload();
       await p.locator('main h1').waitFor();
       await nav('raw');
@@ -592,7 +596,20 @@ try {
       await b('Confirm merge').waitFor();
       await b('Confirm merge').click();
       await p.locator('.import-review').waitFor({ state: 'hidden' });
+    },
+  );
+  await step(
+    'Disconnecting locks the app without touching records; a reload cannot restore it; reconnecting resumes',
+    async () => {
+      const before = canonical(await state());
+      await ctx.setOffline(true);
+      await p.locator('.boot[data-access="locked"]').waitFor();
+      assert.equal(await p.locator('main').isVisible(), false);
+      await assert.rejects(p.reload({ timeout: 5000 }));
       await ctx.setOffline(false);
+      await p.reload();
+      await p.locator('main h1').waitFor();
+      assert.equal(canonical(await state()), before);
     },
   );
   await step(
@@ -744,29 +761,6 @@ try {
     },
   );
   await step(
-    'Service worker upgrade waits for approval and preserves all business records',
-    async () => {
-      const before = canonical(await state());
-      await b('General').click();
-      const sw = await readFile(join(served, 'sw.js'), 'utf8');
-      await writeFile(
-        join(served, 'sw.js'),
-        sw.replace(/1\.1\.0-[a-f0-9]{12}/, '1.1.0-upgrade-qa'),
-      );
-      await p.evaluate(async () => {
-        const r = await navigator.serviceWorker.getRegistration();
-        await r.update();
-      });
-      await b('Apply update').waitFor();
-      await Promise.all([p.waitForEvent('domcontentloaded'), b('Apply update').click()]);
-      await p.locator('main h1').waitFor();
-      assert.equal(canonical(await state()), before);
-      assert.ok(
-        await p.evaluate(async () => (await caches.keys()).some((k) => k.includes('upgrade-qa'))),
-      );
-    },
-  );
-  await step(
     'Sidebar collapse/expand, browser zoom and keyboard-accessible mobile drawer',
     async () => {
       await nav('dashboard');
@@ -834,13 +828,11 @@ try {
     await nav('settings');
     await b('Backup & restore').click();
     const file = await exportBackup(w.data);
-    await p
-      .getByLabel('Select Servixa backup')
-      .setInputFiles({
-        name: 'print.servixa',
-        mimeType: 'application/json',
-        buffer: Buffer.from(JSON.stringify(file)),
-      });
+    await p.getByLabel('Select Servixa backup').setInputFiles({
+      name: 'print.servixa',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(file)),
+    });
     await p.getByText('Backup verified', { exact: true }).waitFor();
     await p.getByLabel('Type RESTORE to confirm replacement').fill('RESTORE');
     await b('Confirm restore').click();

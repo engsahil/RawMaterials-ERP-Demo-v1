@@ -1,48 +1,50 @@
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { createHash } from 'node:crypto';
-function offlineShell() {
+import heartbeat from './api/heartbeat.js';
+/**
+ * Production CSP and the retired-worker file. The only network connection the application may make is
+ * the heartbeat: to its own origin, plus the origin of VITE_HEARTBEAT_URL when an independent
+ * control-plane endpoint is configured (see docs/ONLINE_ONLY.md).
+ */
+function onlineShell(env) {
+  let connect = "'self'";
+  if (/^https?:\/\//i.test(env.VITE_HEARTBEAT_URL || ''))
+    connect += ' ' + new URL(env.VITE_HEARTBEAT_URL).origin;
+  let outDir = 'dist';
   return {
-    name: 'servixa-offline-shell',
+    name: 'servixa-online-shell',
     apply: 'build',
+    configResolved: (config) => (outDir = config.build.outDir),
     transformIndexHtml() {
       return [
         {
           tag: 'meta',
           attrs: {
             'http-equiv': 'Content-Security-Policy',
-            content:
-              "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; worker-src 'self'; manifest-src 'self'; object-src 'none'; form-action 'none'; base-uri 'self'",
+            content: `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src ${connect}; worker-src 'self'; manifest-src 'self'; object-src 'none'; form-action 'none'; base-uri 'self'`,
           },
           injectTo: 'head-prepend',
         },
       ];
     },
+    // ./sw.js stays published as a self-removing worker so older offline installations are cleaned up.
     closeBundle() {
-      const root = 'dist',
-        files = readdirSync(root, { recursive: true, withFileTypes: true })
-          .filter((f) => f.isFile())
-          .map((f) => join(f.parentPath || f.path, f.name).slice(root.length + 1))
-          .filter((f) => f !== 'sw.js');
-      const hash = createHash('sha256');
-      files.sort().forEach((f) => hash.update(readFileSync(join(root, f))));
-      const worker = readFileSync('src/pwa/worker.js', 'utf8');
-      hash.update(worker);
-      const release = '1.1.0-' + hash.digest('hex').slice(0, 12);
-      const sw =
-        `const RELEASE = ${JSON.stringify(release)};\nconst SHELL_FILES = ${JSON.stringify(files)};\n` +
-        worker;
-      writeFileSync(join(root, 'sw.js'), sw);
+      copyFileSync('src/pwa/worker.js', join(outDir, 'sw.js'));
     },
   };
 }
-export default defineConfig({
+/** Serves the same heartbeat handler in `vite` and `vite preview` that Vercel serves from api/. */
+function localHeartbeat() {
+  const mount = (server) => server.middlewares.use('/api/heartbeat', heartbeat);
+  return { name: 'servixa-local-heartbeat', configureServer: mount, configurePreview: mount };
+}
+export default defineConfig(({ mode }) => ({
   base: './',
-  plugins: [react(), offlineShell()],
+  plugins: [react(), onlineShell(loadEnv(mode, process.cwd(), 'VITE_')), localHeartbeat()],
   server: { host: '0.0.0.0', allowedHosts: true },
   preview: { host: '0.0.0.0', allowedHosts: true },
   build: { target: 'es2022', assetsInlineLimit: 0, sourcemap: false },
   worker: { format: 'es' },
-});
+}));

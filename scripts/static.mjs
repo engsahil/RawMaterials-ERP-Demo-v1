@@ -1,8 +1,9 @@
-// Optional static asset host. No application endpoints, database access or write operations.
+// Optional static asset host plus the stateless online-authorization heartbeat. No database access or write operations.
 import http from 'node:http';
 import { resolve, sep, extname } from 'node:path';
 import { stat, readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import heartbeat from '../api/heartbeat.js';
 export async function serveStatic({ directory = 'site', host = '127.0.0.1', port = 4173 } = {}) {
   const root = resolve(directory);
   await stat(resolve(root, 'index.html'));
@@ -22,6 +23,8 @@ export async function serveStatic({ directory = 'site', host = '127.0.0.1', port
       res.end();
       return;
     }
+    if (new URL(req.url, 'http://static.local').pathname === '/api/heartbeat')
+      return heartbeat(req, res);
     try {
       const p = decodeURIComponent(new URL(req.url, 'http://static.local').pathname),
         file = resolve(root, '.' + (p.endsWith('/') ? p + 'index.html' : p));
@@ -32,7 +35,7 @@ export async function serveStatic({ directory = 'site', host = '127.0.0.1', port
         'X-Content-Type-Options': 'nosniff',
         'Cache-Control': file.includes(`${sep}assets${sep}`)
           ? 'public, max-age=31536000, immutable'
-          : 'no-cache',
+          : 'no-store',
       });
       res.end(req.method === 'HEAD' ? undefined : data);
     } catch {

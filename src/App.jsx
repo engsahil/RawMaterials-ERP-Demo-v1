@@ -156,9 +156,7 @@ export default function App() {
     [profileMenu, setProfileMenu] = useState(false),
     [message, setMessage] = useState(''),
     [period, setPeriodState] = useState('30'),
-    [offlineReady, setOfflineReady] = useState(false),
     [installPrompt, setInstallPrompt] = useState(null),
-    [update, setUpdate] = useState(null),
     [online, setOnline] = useState(navigator.onLine);
   const channel = useRef(null),
     timer = useRef(null),
@@ -267,23 +265,6 @@ export default function App() {
     };
     addEventListener('beforeinstallprompt', capture);
     if (window.__installEvent) setInstallPrompt(window.__installEvent);
-    if ('serviceWorker' in navigator && import.meta.env.PROD) {
-      navigator.serviceWorker
-        .register('./sw.js')
-        .then(async (reg) => {
-          const ready = await navigator.serviceWorker.ready;
-          setOfflineReady(!!ready.active);
-          if (reg.waiting) setUpdate(reg.waiting);
-          reg.addEventListener('updatefound', () => {
-            const installing = reg.installing;
-            installing?.addEventListener('statechange', () => {
-              if (installing.state === 'installed' && navigator.serviceWorker.controller)
-                setUpdate(installing);
-            });
-          });
-        })
-        .catch(() => setOfflineReady(false));
-    }
     return () => {
       removeEventListener('hashchange', nav);
       removeEventListener('keydown', key);
@@ -412,14 +393,6 @@ export default function App() {
     setInstallPrompt(null);
     window.__installEvent = null;
   };
-  const applyUpdate = () => {
-    if (update) {
-      navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), {
-        once: true,
-      });
-      update.postMessage('ACTIVATE_UPDATE');
-    }
-  };
   if (loadErr)
     return (
       <div className="boot">
@@ -456,11 +429,8 @@ export default function App() {
     routeTab: r.tab,
     afterLogin,
     signout,
-    offlineReady,
     installPrompt,
     install,
-    update,
-    applyUpdate,
   };
   if (locked)
     return (
