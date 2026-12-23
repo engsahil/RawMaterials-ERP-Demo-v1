@@ -18,9 +18,9 @@ if site.exists():
     shutil.rmtree(site)
 shutil.copytree(root / 'dist', site)
 archive = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else root.parent / (name + '.zip')
-roots = ['src', 'public', 'site', 'tests', 'scripts', 'docs', '.github']
+roots = ['src', 'api', 'public', 'site', 'tests', 'scripts', 'docs', '.github']
 files = [root / f for f in ['README.md', 'package.json', 'package-lock.json', 'vite.config.js',
-                            'index.html', '.gitignore', '.editorconfig', '.prettierrc.json']]
+                            'index.html', 'vercel.json', '.gitignore', '.editorconfig', '.prettierrc.json']]
 for directory in roots:
     files.extend(f for f in (root / directory).rglob('*') if f.is_file())
 files = sorted(files)

@@ -1,6 +1,9 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.jsx';
+import AccessGate from './ui/AccessGate.jsx';
+import { setWriteGuard } from './db/index.js';
+import { access, purgeOfflineShell } from './services/access-runtime.js';
 import './styles.css';
 class Boundary extends React.Component {
   state = { error: null };
@@ -27,8 +30,15 @@ class Boundary extends React.Component {
     );
   }
 }
+// Online-only: every database write requires a fresh server validation, and the heartbeat starts
+// before the first render. Service workers/caches from earlier releases are removed.
+setWriteGuard(access.assertAuthorized);
+access.start();
+purgeOfflineShell();
 createRoot(document.getElementById('root')).render(
-  <Boundary>
-    <App />
-  </Boundary>,
+  <AccessGate>
+    <Boundary>
+      <App />
+    </Boundary>
+  </AccessGate>,
 );

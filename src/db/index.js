@@ -1,5 +1,10 @@
 import { STORES, initial } from '../core/model.js';
 export const DATABASE_VERSION = 2;
+let writeGuard = null;
+/** The browser entry point registers a guard that throws unless the server recently authorized access. */
+export const setWriteGuard = (fn) => {
+  writeGuard = fn;
+};
 export function openDatabase(name = 'servixa-local') {
   return new Promise((resolve, reject) => {
     const r = indexedDB.open(name, DATABASE_VERSION);
@@ -63,6 +68,7 @@ export function snapshot(db) {
 /** All writes including the revision check share one transaction. No asynchronous gap inside it. */
 export function commit(db, revision, changes, { replace = false, safety = null } = {}) {
   return new Promise((resolve, reject) => {
+    writeGuard?.();
     const names = [
       ...new Set([
         'meta',

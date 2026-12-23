@@ -9,6 +9,7 @@
     "preview": "vite preview --host 0.0.0.0",
     "test": "node --test tests/*.test.mjs",
     "test:browser": "node tests/browser.mjs",
+    "test:online": "node tests/online-only.mjs",
     "license:keygen": "node scripts/license.mjs keygen",
     "license:sign": "node scripts/license.mjs sign",
     "start": "node scripts/static.mjs",

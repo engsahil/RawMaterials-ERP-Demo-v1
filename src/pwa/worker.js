@@ -1,35 +1,25 @@
-/* RELEASE and SHELL_FILES are prepended by the production build. No business data is cached here. */
-const SCOPE = self.registration.scope;
-const PREFIX = 'servixa-shell-' + new URL(SCOPE).pathname + '-';
-const CACHE = PREFIX + RELEASE;
-const assets = new Set(SHELL_FILES.map((file) => new URL(file, SCOPE).href));
-self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll([...assets])));
-});
+/*
+ * Retired offline shell. Earlier releases registered a service worker at ./sw.js that served the whole
+ * application from Cache Storage with no network. This replacement keeps that URL alive so every
+ * existing installation upgrades to it: it activates immediately, deletes the old application-shell
+ * caches, unregisters itself and reloads open windows so they load the current, online-gated build.
+ * It has no fetch handler, so it can never answer a request from a cache. Do not delete this file.
+ * Business data lives in IndexedDB and is never touched here.
+ */
+self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
-      for (const key of await caches.keys()) {
-        if (key.startsWith(PREFIX) && key !== CACHE) await caches.delete(key);
+      for (const key of await caches.keys())
+        if (key.startsWith('servixa-shell-')) await caches.delete(key);
+      await self.registration.unregister();
+      for (const client of await self.clients.matchAll({ type: 'window' })) {
+        try {
+          await client.navigate(client.url);
+        } catch {
+          /* window closed or not controllable */
+        }
       }
-      await self.clients.claim();
     })(),
-  );
-});
-// A waiting update never interrupts a form on its own.
-self.addEventListener('message', (event) => {
-  if (event.data === 'ACTIVATE_UPDATE') self.skipWaiting();
-});
-self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET' || new URL(event.request.url).origin !== self.location.origin)
-    return;
-  const navigation = event.request.mode === 'navigate';
-  if (!navigation && !assets.has(event.request.url)) return;
-  const key = navigation ? new URL('index.html', SCOPE).href : event.request;
-  event.respondWith(
-    caches
-      .open(CACHE)
-      .then((cache) => cache.match(key))
-      .then((cached) => cached || fetch(event.request)),
   );
 });

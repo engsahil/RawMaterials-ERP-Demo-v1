@@ -5,6 +5,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -14,3 +16,12 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser
+      # Online-only scenarios: previous release (offline worker) and a control-plane build are inputs.
+      - run: |
+          mkdir -p "$RUNNER_TEMP/legacy"
+          git archive 7a044515459da44399a349cbaaba2353b299b45c site | tar -x -C "$RUNNER_TEMP/legacy"
+          VITE_HEARTBEAT_URL=http://127.0.0.1:4991/api/heartbeat npx vite build --outDir "$RUNNER_TEMP/control" --emptyOutDir
+      - run: npm run test:online
+        env:
+          LEGACY_SITE: ${{ runner.temp }}/legacy/site
+          CONTROL_BUILD: ${{ runner.temp }}/control

@@ -2,6 +2,8 @@
 
 Executed on 2026-12-05 in an isolated Linux workspace, Node.js 20.20.2, npm 10.8.2, Vite 6.4.1 and Chromium 140.0.7339.186 (Playwright 1.55.1). These are executed checks, not a proposed test plan.
 
+> **Superseded in part.** The *PWA*, *Offline operation* and *Update* rows below record the original 1.1.0 release, which ran offline from a service worker. That capability has been removed; the online-only checks that replace them are in `docs/ONLINE_ONLY.md` (`npm run test:online`).
+
 | Suite | Executed result |
 |---|---|
 | `npm test` | **35 passed**, 0 failed, 0 skipped |
